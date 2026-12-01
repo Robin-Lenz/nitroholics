@@ -1,17 +1,23 @@
 services:
 
   db:
-    image: mysql:8.4
+    image: mariadb:11.8.9
     restart: unless-stopped
 
     environment:
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
 
     volumes:
-      - ./data/mysql:/var/lib/mysql
+      - ./data/mariadb:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
     networks:
       - prestashop
@@ -21,7 +27,8 @@ services:
     restart: unless-stopped
 
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
     ports:
       - "${HTTP_PORT}:80"
